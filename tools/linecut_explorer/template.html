@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<div id="app">
+<aside id="side">
+  <h1 id="pageTitle"></h1>
+  <div class="muted" id="buildInfo"></div>
+
+  <fieldset><legend>Dataset</legend>
+    <select id="selDs"></select>
+    <div class="muted" id="dsInfo"></div>
+  </fieldset>
+
+  <fieldset><legend>Add dataset</legend>
+    <div class="row"><button id="bUp">Upload ZMeter JSON…</button><input type="file" id="fUp" accept=".json,application/json" multiple hidden></div>
+    <label class="block">PC conversion <input type="number" id="iConv" step="any" min="0"> nA per V</label>
+    <div class="muted">Not recorded in ZMeter files: check it before uploading (1e3 for 1 MΩ, 1e5 for 10 kΩ). The file is only read, in memory; it must have the same layout and channels as this template.</div>
+    <div id="upStatus" class="readout"></div>
+  </fieldset>
+
+  <fieldset><legend>Cursor</legend>
+    <label class="block">gate <span id="kTxt" class="readout"></span></label>
+    <input type="range" id="sK" min="0" step="1">
+    <label class="block">position (point) <input type="number" id="iPix" min="0" step="1"></label>
+    <input type="range" id="sPix" min="0" step="1">
+    <label>window ± <input type="number" id="iHw" min="0" step="1"> points</label>
+    <div id="winTxt" class="readout"></div>
+  </fieldset>
+
+  <fieldset><legend>Signal</legend>
+    <div class="row">PC quadrature <label><input type="radio" name="ch" value="Y"> Y</label><label><input type="radio" name="ch" value="X"> X</label></div>
+    <div class="row">data <label><input type="radio" name="view" value="raw"> raw</label><label><input type="radio" name="view" value="aligned"> aligned</label></div>
+    <label class="block">shift profile from <select id="selFrame"></select></label>
+    <div class="muted" id="frameInfo"></div>
+  </fieldset>
+
+  <fieldset><legend>Colour range</legend>
+    <div class="row">PC ± <input type="number" id="iPcMax" step="any"> nA <button id="bPcAuto" title="99th percentile of |PC| over the whole dataset">1–99 %</button></div>
+    <div class="row">R <input type="number" id="iRlo" step="any"> to <input type="number" id="iRhi" step="any"> µV <button id="bRAuto" title="1st to 99th percentile of R over the whole dataset">1–99 %</button></div>
+  </fieldset>
+
+  <fieldset><legend>Fit model</legend>
+    <div class="muted">J(φ) = D + selected terms; φ = angle setter (deg)</div>
+    <div class="row" id="termBox"></div>
+    <label class="block"><input type="checkbox" id="cEx360"> leave out φ = 360° (repeat of 0°)</label>
+    <label class="block"><input type="checkbox" id="cComp"> show components in the fit plot</label>
+  </fieldset>
+
+  <fieldset><legend>Map with components removed</legend>
+    <div class="row" id="rmBox"></div>
+  </fieldset>
+
+  <fieldset><legend>Parameters vs gate</legend>
+    <div class="row" id="trBox"></div>
+    <label class="block"><input type="checkbox" id="cLines"> connect points</label>
+  </fieldset>
+
+  <fieldset><legend>Settings and export</legend>
+    <div class="row"><button id="bSavePage" title="A new HTML file with these settings and every dataset (also uploaded ones) inside: opens the same on any computer">Save page with current settings</button></div>
+    <div class="row"><button id="bExpSet">Export settings (JSON)</button><button id="bImpSet">Import settings…</button><input type="file" id="fImp" accept=".json" hidden></div>
+    <div class="row"><button id="bExpView" title="CSV of every plot + settings + method, in one JSON file; importable">Export this view</button><button id="bReset">Reset to defaults</button></div>
+    <div class="muted" id="setSrc"></div>
+  </fieldset>
+
+  <fieldset><legend>Log</legend><div id="log"></div></fieldset>
+</aside>
+
+<main id="main">
+  <div class="dsbanner" id="banner"></div>
+  <details id="walk"><summary>How to use this page</summary>
+    <p class="note">Settings are on the left; every plot follows them. Pick a dataset, then a gate value and a cursor position along the line (or click a map).
+    The averaging window (± points) is used for the curves, the fit and the parameter trend. Fit terms switch on and off on the left; the fit, its residuals
+    and R² update live. Section 8 says exactly what was done to the numbers you see; it is included in every export. "Add dataset" reads a new ZMeter file of the same
+    layout and runs the same steps in the page. "Save page with current settings" writes a new copy of this page that opens with these settings on any computer.</p>
+  </details>
+
+  <h2>1 · Line on the device <span class="sp"></span><button data-csv="geo">CSV</button></h2>
+  <div class="grid2">
+    <div class="card"><div id="pGeo" class="plot tall"></div></div>
+    <div class="card"><table id="tGeo" class="mono"></table><p class="note" id="geoNote"></p></div>
+  </div>
+
+  <h2>2 · Maps at the selected gate value: position along the line × angle <span class="sp"></span><button data-csv="maps">CSV</button></h2>
+  <div class="grid2">
+    <div class="card"><div id="pMapPC" class="plot"></div></div>
+    <div class="card"><div id="pMapR" class="plot"></div></div>
+  </div>
+
+  <h2>3 · Photocurrent map with fitted components removed <span class="sp"></span><button data-csv="removed">CSV</button></h2>
+  <p class="note" id="rmNote"></p>
+  <div class="grid2">
+    <div class="card"><div id="pMapRm" class="plot"></div></div>
+    <div class="card"><div id="pR2pos" class="plot"></div></div>
+  </div>
+
+  <h2>4 · Window average vs angle for every gate value <span class="sp"></span><button data-csv="cuts">CSV</button></h2>
+  <p class="note">Mean over the averaging window (points without a value are skipped). Thin lines are coloured by the gate value; the thick black line is the selected one.</p>
+  <div class="grid2">
+    <div class="card"><div id="pCutPC" class="plot"></div></div>
+    <div class="card"><div id="pCutR" class="plot"></div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><div id="pImgPC" class="plot"></div></div>
+    <div class="card"><div id="pImgR" class="plot"></div></div>
+  </div>
+
+  <h2>5 · Harmonic fit at the cursor <span class="sp"></span><button data-csv="fit">CSV</button></h2>
+  <div class="fitbox">
+    <div class="card"><div id="pFit" class="plot tall"></div><div id="pRes" class="plot short"></div></div>
+    <div class="card"><table id="tFit" class="mono"></table><p class="readout" id="fitStats"></p><p class="note" id="fitDrop"></p></div>
+  </div>
+
+  <h2>6 · Fit parameters vs gate <span class="sp"></span><button data-csv="trend">CSV</button></h2>
+  <p class="note">Every complete gate frame is fitted with the settings of section 5 (same window, terms and angle choice). Error bars: ±1 s.e.</p>
+  <div class="grid2">
+    <div class="card"><div id="pTrendD" class="plot"></div></div>
+    <div class="card"><div id="pTrend" class="plot"></div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><div id="pTrendQ" class="plot short"></div></div>
+    <div class="card"><p class="note" id="trendNote"></p></div>
+  </div>
+
+  <h2>7 · Alignment of this dataset <span class="sp"></span><button data-csv="shift">CSV</button></h2>
+  <p class="note" id="shiftNote"></p>
+  <div class="grid2">
+    <div class="card"><div id="pShift" class="plot"></div></div>
+    <div class="card"><div id="pFringe" class="plot"></div></div>
+  </div>
+
+  <h2>8 · Method: what was done to these numbers (live)</h2>
+  <div class="card" id="method"></div>
+
+  <h2>9 · Data audit and caveats</h2>
+  <div id="audit"></div>
+</main>
+</div>
+<script type="application/json" id="lv-data">__DATA__</script>
+<script type="application/json" id="lv-state">null</script>
+<script>/*__PLOTLY__*/</script>
+<script>/*__CORE__*/</script>
+<script>/*__ANALYSIS__*/</script>
+<script>/*__APP__*/</script>
+</body>
+</html>

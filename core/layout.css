@@ -1,0 +1,51 @@
+/* lab-viz-templates core: the one page style (rules/style.md).
+   App layout from the TXT12 contact/linecut tool, map viewer and wiring planner (left sidebar holds every setting,
+   main area holds the data) with the report details of the TXT12 explorer pages (numbered sections, dataset banner,
+   caveat box, monospace readouts). Colours and sizes are the ones those pages use. */
+:root { --bg:#f6f6f4; --panel:#fff; --text:#1d1d1f; --muted:#666; --line:#d8d8d4; --accent:#0a66c2;
+        --ok:#15803d; --warn:#b45309; --bad:#b91c1c;
+        --banner-bg:#f4f7fb; --banner-edge:#1f77b4; --tag-bg:#e4e4e4; --tag-on-bg:#d6f0df; --tag-on-fg:#14532d;
+        --caveat-bg:#fff7e0; --caveat-edge:#d9a400; --th-bg:#f3f3f3; --side-w:320px; }
+* { box-sizing: border-box; }
+body { margin:0; font:13px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background:var(--bg); color:var(--text); }
+#app { display:grid; grid-template-columns: var(--side-w) minmax(0, 1fr); height:100vh; }
+#side { overflow-y:auto; border-right:1px solid var(--line); background:var(--panel); padding:8px 10px; }
+#side h1 { font-size:15px; margin:2px 0 6px; }
+#main { overflow-y:auto; padding:0 12px 40px; min-width:0; }
+fieldset { border:1px solid var(--line); border-radius:6px; margin:0 0 8px; padding:6px 8px; }
+legend { font-weight:600; padding:0 4px; }
+label { display:inline-flex; align-items:center; gap:4px; margin:2px 6px 2px 0; }
+label.block { display:flex; }
+input[type=number] { width:76px; } input[type=range] { width:100%; }
+select { max-width:100%; font-size:13px; }
+button { margin:2px 4px 2px 0; padding:3px 8px; border:1px solid var(--line); border-radius:4px; background:#f0f0ee; cursor:pointer; font:inherit; }
+button:hover { background:#e8e8e5; } button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+button:disabled { opacity:.5; cursor:default; }
+.row { display:flex; flex-wrap:wrap; align-items:center; gap:2px 6px; }
+.muted { color:var(--muted); font-size:12px; }
+.readout { font-family:Consolas, ui-monospace, monospace; font-size:12px; white-space:pre-wrap; color:#333; }
+.ok { color:var(--ok); } .warn { color:var(--warn); } .bad { color:var(--bad); }
+#log { max-height:140px; overflow-y:auto; font-family:Consolas, ui-monospace, monospace; font-size:11px; white-space:pre-wrap; }
+/* main area: report details */
+.dsbanner { position:sticky; top:0; z-index:10; display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; font-size:20px; font-weight:700;
+            line-height:1.25; padding:6px 12px; margin:0 -12px 6px; background:var(--banner-bg); border-left:8px solid var(--banner-edge); border-bottom:1px solid var(--line); }
+.dsbanner .tag { font-size:13px; font-weight:600; padding:2px 10px; border-radius:12px; background:var(--tag-bg); color:#333; }
+.dsbanner .tag.on { background:var(--tag-on-bg); color:var(--tag-on-fg); }
+.dsbanner .tag.warn { background:#fef3c7; color:var(--warn); }
+h2 { font-size:16px; margin:20px 0 6px; border-bottom:1px solid #ddd; padding-bottom:3px; display:flex; align-items:center; gap:8px; }
+h2 .sp { flex:1; } h2 button { font-size:12px; font-weight:400; }
+h4 { margin:8px 0 2px; font-size:13px; }
+p { margin:4px 0; }
+.note { color:#555; font-size:12.5px; }
+.caveat { background:var(--caveat-bg); border-left:3px solid var(--caveat-edge); padding:6px 10px; margin:8px 0; font-size:12.5px; }
+.grid2 { display:grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap:8px; }
+.card { background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:4px 6px; min-width:0; }
+.plot { width:100%; height:380px; } .plot.tall { height:430px; } .plot.short { height:240px; }
+.fitbox { display:grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap:8px; align-items:start; }
+table { border-collapse:collapse; font-size:12.5px; }
+td, th { border:1px solid #ccc; padding:2px 7px; text-align:right; } th { background:var(--th-bg); }
+td:first-child, th:first-child { text-align:left; }
+table.mono td { font-family:Consolas, ui-monospace, monospace; }
+#method ul { margin:2px 0 6px 18px; padding:0; } #method li { margin:1px 0; }
+details > summary { cursor:pointer; font-weight:600; }
+@media (max-width: 1000px) { #app { grid-template-columns:1fr; height:auto; } #side, #main { overflow:visible; } .grid2, .fitbox { grid-template-columns:1fr; } }

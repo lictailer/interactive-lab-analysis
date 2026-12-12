@@ -1,0 +1,4 @@
+* text=auto eol=lf
+core/vendor/** -text
+*.jpg binary
+*.png binary

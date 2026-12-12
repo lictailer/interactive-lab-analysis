@@ -1,0 +1,17 @@
+{
+ "page_id": "txt12_co2_linecut_0165",
+ "title": "TXT12 CO2 photocurrent: 0165 linecut explorer",
+ "out": "outputs/deck/NN_linecut_explorer.html",
+ "um_per_mV": 0.53230,
+ "datasets": [
+  {"raw": "raw/0165_n_dep_pc_linecut_pin2-15_4K_135deg_ecooldown.json",
+   "label": "pin 2-15, along b axis (n dep), 4 K after circular cooldown",
+   "pc_nA_per_V": 100000.0, "hwp": null, "shift_frame_index": null, "contacts": ["2", "15"],
+   "caveat": "PC = sr860_0_Y / 10 kOhm assumed as for 0101-0104 (not recorded in the file). No temperature getter (name says 4 K)."}
+ ],
+ "geometry": {"photo": "outputs/images/13_microscope_0048.jpg",
+              "transform": "outputs/tables/60_0164_microscope_transform.json",
+              "contact_settings": "raw/contact_linecut_settings.json",
+              "view_centre_V": null, "view_size_V": 0.2, "view_px": 800},
+ "defaults": {"hw": 2}
+}
