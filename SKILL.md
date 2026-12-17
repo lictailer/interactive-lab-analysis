@@ -1,17 +1,18 @@
 ---
-name: lab-viz-templates
-description: Build or reuse offline interactive HTML analysis tools for lab data (photocurrent, SHG, transport) from tested templates; copy a template and insert data, build a new tool from the shared core, or promote a finished tool to the template list.
+name: interactive-lab-analysis
+description: Build, reuse or extend offline interactive HTML analysis tools for lab data (photocurrent, SHG, transport scans): copy a tested template and insert new scans, build a new tool from the shared core with traceable data selection, live fits, method panel and exports, or promote a finished tool to the template list. Not for decorative presentations or generic websites.
 ---
 
-# Lab visualization templates
+# Interactive lab analysis
 
 Templates and shared code for single-file, offline HTML tools that show measured data, run a
 defined analysis in the page and say exactly what they did. Repository:
-`D:\Github_repo\lab-viz-templates` (git). Python: `C:\Users\Taylo\anaconda3\envs\analysisenv\python.exe`.
+`D:\Github_repo\lab-viz-templates` (git; GitHub `lictailer/interactive-lab-analysis`).
+Python: `C:\Users\Taylo\anaconda3\envs\analysisenv\python.exe`.
 
-Related skills: `analyze-campaign` (brief, report, ANALYSIS_LOG summary for every run that builds or
-changes a tool) and `interactive-lab-analysis` (general habits for interactive analysis pages).
-Where they disagree on page style or settings, this skill wins.
+Related skill: `analyze-campaign` (brief, report, ANALYSIS_LOG summary for every run that builds or
+changes a tool). General habits for any interactive analysis tool (data audit, controls, fitting,
+delivery, verification), carried over from the earlier version of this skill: `rules/general.md`.
 
 ## Templates
 
@@ -58,6 +59,8 @@ linecut planner, wiring planner, from TXT12 runs 21/65 and 40). Their source pag
   settings"; settings JSON export/import; "Export this view"; per-plot CSV and PNG.
 - Upload, `rules/upload.md`: every template has "Add dataset" for files of the same layout; mismatches are
   refused with a clear message.
+- General habits, `rules/general.md`: audit the data before building controls, keep acquisition topology,
+  meaningful controls, live fits validated against the established analysis, offline delivery, verify every path.
 - Style, `rules/style.md`: left sidebar with every setting, data on the right, numbered sections,
   dataset banner, caveat box. Use `core/layout.css`.
 
@@ -82,6 +85,7 @@ log the run with `analyze-campaign`. Nothing leaves the machine unless the user 
 - `core/` — shared JS (`zmeter.js`, `fit.js`, `align.js`, `state.js`, `export.js`, `method.js`),
   `layout.css`, `vendor/` (Plotly 2.35.2, MIT). API notes: `core/README.md`. Tests: `core/tests/`.
 - `rules/` — the fixed rules above, one file each.
+- `references/model-examples.md` — optional model examples (QWP with background, HWP, relaxation).
 - `measurements/` — conventions per measurement type: `photocurrent.md` (filled), `shg.md`,
   `transport.md` (stubs: fill when a template for them exists).
 - `tools/<template>/` — one folder per template.
